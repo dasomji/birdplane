@@ -35,11 +35,24 @@ GUIDE = (
 )
 
 
+# Sent on every connection, so it stays short; the full guide is the resource above.
+INSTRUCTIONS = f"""\
+Birdplane manages Plane projects, issues, comments, labels, states and recurring \
+tasks (list_issues, get_issue, save_issue, save_comment, list_metadata and related tools).
+- Create or change Plane data only when the user asks or the work started from a ticket.
+- In a repository, the Plane block in the root AGENTS.md names the workspace and \
+project: pass its workspace slug as `workspace` on every scoped call and check the \
+project with get_project before writing. Without a block, or if it does not \
+validate, read the resource {GUIDE_URI} before writing anything.
+- Results are bounded: follow cursors and description offsets. Omitted update \
+fields stay unchanged. After a transport failure, read back before retrying a write."""
+
+
 def build_server(client, base_url, workspace):
     server = Server(
         "sikku",
         version="0.1.0",
-        instructions=GUIDE.split("---", 2)[2].strip(),
+        instructions=INSTRUCTIONS,
     )
 
     @server.list_resources()
