@@ -1,6 +1,6 @@
 ---
 name: plane-project-management
-description: Use Plane to establish and maintain project tracking for substantial work in a Git repository. Resolve or create the repository's Plane project, persist its workspace and project mapping in root AGENTS.md, and manage relevant issues and progress. Skip trivial edits and questions that do not benefit from durable tracking.
+description: Set up and use Plane tracking for a Git repository when the user asks for tickets or the work started from one. Resolve or create the repository's Plane project, persist its workspace and project mapping in root AGENTS.md, and manage the relevant issues and progress.
 ---
 
 # Plane project management
@@ -84,8 +84,8 @@ repository-to-Plane mapping before creating or updating issues.
 
 ## Track the work
 
-- Use Plane when the work has multiple meaningful steps, spans sessions, needs a
-  durable backlog or status, or the user asks for planning or project management.
+- Use Plane only when the user asks for tickets, planning or project management,
+  or the work started from a ticket. Otherwise work directly without a ticket.
 - Search the mapped project for an existing issue that represents the requested
   work before creating one. Reuse only a clear match.
 - Pass the recorded `workspace` on every project, issue, metadata, comment, and

@@ -2,9 +2,8 @@ import sys
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from sikku.server import GUIDE, GUIDE_URI, INSTRUCTIONS, create_app
 from starlette.testclient import TestClient
-
-from sikku.server import GUIDE, GUIDE_URI, create_app
 
 
 def assert_guidance(text):
@@ -13,6 +12,22 @@ def assert_guidance(text):
     assert "Project ID:" in text
     assert "AGENTS.md" in text
     assert "list_workspaces" in text
+
+
+def assert_instructions(text):
+    # Every connection pays for these: keep them a short pointer to the full guide.
+    assert text == INSTRUCTIONS
+    assert len(text) < 1000
+    assert len(text.splitlines()[0]) <= 250  # pi shows only the first line.
+    assert "AGENTS.md" in text
+    assert "`workspace`" in text
+    assert GUIDE_URI in text
+    assert "only when the user asks" in text
+
+
+def test_guide_tracks_work_only_on_request():
+    assert "only when the user asks" in GUIDE
+    assert "substantial work" not in GUIDE
 
 
 def test_http_delivers_bundled_guidance_without_plane_access(monkeypatch):
@@ -49,14 +64,14 @@ def test_http_delivers_bundled_guidance_without_plane_access(monkeypatch):
                 "clientInfo": {"name": "guidance-test", "version": "1"},
             },
         )["result"]
-        assert_guidance(result["instructions"])
-        assert result["instructions"] == GUIDE.split("---", 2)[2].strip()
+        assert_instructions(result["instructions"])
         assert "resources" in result["capabilities"]
         resources = rpc("resources/list", {})["result"]["resources"]
         assert len(resources) == 1
         assert resources[0]["uri"] == GUIDE_URI
         content = rpc("resources/read", {"uri": GUIDE_URI})["result"]["contents"][0]
         assert content["text"] == GUIDE
+        assert_guidance(content["text"])
         assert content["mimeType"] == "text/markdown"
         assert "error" in rpc("resources/read", {"uri": "birdplane://skills/missing"})
         assert (
@@ -84,8 +99,9 @@ async def test_stdio_delivers_same_bundled_guidance():
         ClientSession(read, write) as session,
     ):
         initialized = await session.initialize()
-        assert_guidance(initialized.instructions)
+        assert_instructions(initialized.instructions)
         resources = await session.list_resources()
         assert str(resources.resources[0].uri) == GUIDE_URI
         resource = await session.read_resource(GUIDE_URI)
         assert resource.contents[0].text == GUIDE
+        assert_guidance(resource.contents[0].text)
