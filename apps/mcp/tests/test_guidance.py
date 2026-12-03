@@ -1,9 +1,10 @@
 import sys
 
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
 from sikku.server import GUIDE, GUIDE_URI, INSTRUCTIONS, create_app
-from starlette.testclient import TestClient
+
+# Third-party imports stay inside the tests: the pre-commit hook runs Ruff from the
+# repository root (sikku counts as third-party there) and CI runs it from apps/mcp
+# (sikku is first-party), so a shared top-level block cannot satisfy both.
 
 
 def assert_guidance(text):
@@ -31,6 +32,8 @@ def test_guide_tracks_work_only_on_request():
 
 
 def test_http_delivers_bundled_guidance_without_plane_access(monkeypatch):
+    from starlette.testclient import TestClient
+
     monkeypatch.setenv("PLANE_BASE_URL", "https://plane.invalid")
     monkeypatch.setenv("PLANE_API_KEY", "not-a-real-key")
     monkeypatch.delenv("PLANE_WORKSPACE_SLUG", raising=False)
@@ -89,6 +92,9 @@ def test_http_delivers_bundled_guidance_without_plane_access(monkeypatch):
 
 
 async def test_stdio_delivers_same_bundled_guidance():
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
     parameters = StdioServerParameters(
         command=sys.executable,
         args=["-m", "sikku.server"],
