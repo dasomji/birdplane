@@ -81,13 +81,16 @@ clients to refresh their schemas.
 ### Bundled agent guidance
 
 The server ships its [project-management skill](sikku/skills/plane-project-management/SKILL.md)
-inside the Python package and Docker image. Its body is sent in MCP initialization
-`instructions` on every connection; the complete file is also available through
-`resources/list` and `resources/read` at
-`birdplane://skills/plane-project-management`. No separate local skill installation
-is required. Clients must expose MCP server instructions or resources to their agent.
+inside the Python package and Docker image, available through `resources/list` and
+`resources/read` at `birdplane://skills/plane-project-management`. MCP initialization
+`instructions` stay short because every connection pays for them (`INSTRUCTIONS` in
+`sikku/server.py`): what Birdplane is for, tickets only on request, the root
+`AGENTS.md` Plane block and its workspace on every call, paging and read-back rules,
+and a pointer to the full guide when a repository has no valid block. No separate
+local skill installation is required. Clients must expose MCP server instructions
+or resources to their agent.
 
-The guidance tells agents to persist verified workspace and project identifiers
+The full guide tells agents to persist verified workspace and project identifiers
 in the repository's root `AGENTS.md`, use the workspace explicitly on every call,
 and resolve ambiguity with the user. The agent writes that configuration using
 its host's filesystem capabilities; the MCP server itself does not edit client files.
