@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -22,6 +22,7 @@ function fixture(t) {
   // Stub only external tools: this fixture exercises selection and CLI reporting.
   writeFileSync(join(bin, "pnpm"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   writeFileSync(join(bin, "uvx"), "#!/bin/sh\necho unexpected-uvx >&2\nexit 1\n", { mode: 0o755 });
+  writeFileSync(join(bin, "uv"), `#!/bin/sh\necho "$(pwd) $*" >> ${join(root, "uv.log")}\nexit 0\n`, { mode: 0o755 });
   const run = () =>
     spawnSync(process.execPath, [new URL("./check-fast.mjs", import.meta.url).pathname], {
       cwd: root,
@@ -40,6 +41,19 @@ test("staged API Python defers Ruff to the exact L2 exemption-aware check", (t) 
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /API Ruff check-only.*mandatory L2/);
   assert.doesNotMatch(result.stdout + result.stderr, /unexpected-uvx|ruff.*format/);
+});
+
+test("staged MCP Python runs the locked Ruff inside apps/mcp, as CI does", (t) => {
+  const { root, git, run } = fixture(t);
+  mkdirSync(join(root, "apps/mcp/sikku"), { recursive: true });
+  writeFileSync(join(root, "apps/mcp/sikku/tool.py"), "value = 1\n");
+  git("add", "apps/mcp/sikku/tool.py");
+  const result = run();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /unexpected-uvx/);
+  const calls = readFileSync(join(root, "uv.log"), "utf8");
+  assert.match(calls, /\/apps\/mcp run --no-sync ruff check sikku\/tool\.py\n/);
+  assert.match(calls, /\/apps\/mcp run --no-sync ruff format --check sikku\/tool\.py\n/);
 });
 
 test("a real merge lists unmapped paths without promising full-gate coverage", (t) => {

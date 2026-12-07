@@ -40,8 +40,17 @@ try {
     if (formatted.length) await run("pnpm", ["exec", "oxfmt", "--check", ...formatted]);
     const linted = live.filter((path) => /\.[cm]?[jt]sx?$/.test(path));
     if (linted.length) await run("pnpm", ["exec", "oxlint", "--deny-warnings", ...linted]);
+    const mcpPython = live
+      .filter((path) => path.startsWith("apps/mcp/") && path.endsWith(".py"))
+      .map((path) => path.slice("apps/mcp/".length));
+    if (mcpPython.length) {
+      // Same directory and locked Ruff as CI (birdplane-mcp.yml): from the repo root Ruff sorts imports differently.
+      const mcp = { cwd: join(directory, "apps/mcp") };
+      await run("uv", ["sync", "--frozen", "--python", "3.12"], mcp);
+      await run("uv", ["run", "--no-sync", "ruff", "check", ...mcpPython], mcp);
+      await run("uv", ["run", "--no-sync", "ruff", "format", "--check", ...mcpPython], mcp);
+    }
     for (const [prefix, version] of [
-      ["apps/mcp/", "0.16.10"],
       ["deployments/birdplane/", "0.16.10"],
       ["scripts/kitchen/", "0.16.10"],
     ]) {
