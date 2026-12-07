@@ -22,11 +22,11 @@ function fixture(t) {
   // Stub only external tools: this fixture exercises selection and CLI reporting.
   writeFileSync(join(bin, "pnpm"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   writeFileSync(join(bin, "uvx"), "#!/bin/sh\necho unexpected-uvx >&2\nexit 1\n", { mode: 0o755 });
-  writeFileSync(join(bin, "uv"), `#!/bin/sh\necho "$(pwd) $*" >> ${join(root, "uv.log")}\nexit 0\n`, { mode: 0o755 });
+  writeFileSync(join(bin, "uv"), '#!/bin/sh\necho "$(pwd)|$*" >> "$UV_LOG"\nexit 0\n', { mode: 0o755 });
   const run = () =>
     spawnSync(process.execPath, [new URL("./check-fast.mjs", import.meta.url).pathname], {
       cwd: root,
-      env: { ...env, PATH: `${bin}:${env.PATH}` },
+      env: { ...env, PATH: `${bin}:${env.PATH}`, UV_LOG: join(root, "uv.log") },
       encoding: "utf8",
     });
   return { root, git, run };
@@ -51,9 +51,22 @@ test("staged MCP Python runs the locked Ruff inside apps/mcp, as CI does", (t) =
   const result = run();
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /unexpected-uvx/);
-  const calls = readFileSync(join(root, "uv.log"), "utf8");
-  assert.match(calls, /\/apps\/mcp run --no-sync ruff check sikku\/tool\.py\n/);
-  assert.match(calls, /\/apps\/mcp run --no-sync ruff format --check sikku\/tool\.py\n/);
+  const calls = readFileSync(join(root, "uv.log"), "utf8").trim().split("\n");
+  const [cwd] = calls[0].split("|");
+  assert.ok(
+    cwd.startsWith(join(root, ".kitchen/tmp/staged-")) && cwd.endsWith("/apps/mcp"),
+    `Ruff runs in the staged snapshot's apps/mcp, not the working tree: ${cwd}`
+  );
+  // One sync, before Ruff; pytest reuses it.
+  assert.deepEqual(
+    calls.map((line) => line.split("|")[1]),
+    [
+      "sync --frozen --python 3.12",
+      "run --no-sync ruff check sikku/tool.py",
+      "run --no-sync ruff format --check sikku/tool.py",
+      "run --no-sync pytest -q",
+    ]
+  );
 });
 
 test("a real merge lists unmapped paths without promising full-gate coverage", (t) => {
