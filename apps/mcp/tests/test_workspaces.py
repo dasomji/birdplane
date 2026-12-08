@@ -16,6 +16,8 @@ def mcp(monkeypatch):
     def handler(request):
         requests.append(request)
         assert request.headers["x-api-key"] == "test-key"
+        # Cloudflare in front of Plane rejects the default python-httpx agent (1010).
+        assert request.headers["user-agent"].startswith("birdplane-mcp/")
         path = request.url.path
         if path == "/api/v1/workspaces/":
             second = "cursor" in request.url.params
