@@ -28,6 +28,15 @@ from .schema import BY_NAME, TOOLS
 log = logging.getLogger("sikku")
 
 GUIDE_URI = "birdplane://skills/plane-project-management"
+VERSION = "0.1.0"
+# Plane sits behind Cloudflare, which rejects the default python-httpx agent (1010).
+USER_AGENT = f"birdplane-mcp/{VERSION}"
+
+
+def plane_headers(key):
+    return {"x-api-key": key, "user-agent": USER_AGENT}
+
+
 GUIDE = (
     files("sikku")
     .joinpath("skills/plane-project-management/SKILL.md")
@@ -148,7 +157,7 @@ def create_app():
     if len(token) < 32:
         raise ValueError("SIKKU_MCP_TOKEN must have at least 32 characters")
     client = httpx.AsyncClient(
-        headers={"x-api-key": key}, timeout=30, follow_redirects=False
+        headers=plane_headers(key), timeout=30, follow_redirects=False
     )
     server = build_server(client, base, workspace)
     allowed = os.getenv("SIKKU_ALLOWED_HOSTS", "localhost:*,127.0.0.1:*").split(",")
@@ -167,7 +176,7 @@ def create_app():
             yield
 
     async def health(request):
-        return JSONResponse({"status": "ok", "version": "0.1.0"})
+        return JSONResponse({"status": "ok", "version": VERSION})
 
     async def authenticated(scope, receive, send):
         headers = dict(scope.get("headers", []))
@@ -223,7 +232,7 @@ def create_app():
 async def stdio():
     base, workspace, key = config()
     async with httpx.AsyncClient(
-        headers={"x-api-key": key}, timeout=30, follow_redirects=False
+        headers=plane_headers(key), timeout=30, follow_redirects=False
     ) as client:
         server = build_server(client, base, workspace)
         async with stdio_server() as (read, write):
