@@ -266,7 +266,7 @@ try {
   );
   await phase("root-docs-format", (run) => run("node", ["scripts/kitchen/check-upstream.mjs", "docs-format", ...docs]));
   await phase("root-docs-links", async () => checkLinks(root, docs));
-  await phase("doc-references", (run) => run("python3", ["scripts/check_refs.py", ...referenceDocs]));
+  await phase("doc-references", (run) => run("python3", ["scripts/check_refs.py", ...referenceDocs(root)]));
 } finally {
   await phase("cleanup", async (run) => {
     const failures = [];

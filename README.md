@@ -42,3 +42,9 @@ workflows; the lean [AGENTS.md](AGENTS.md) routes fork work.
 Report fork issues to [dasomji/birdplane](https://github.com/dasomji/birdplane/issues).
 Upstream [product documentation](https://docs.plane.so/) and
 [developer documentation](https://developers.plane.so/) remain external references.
+
+## Attribution and license
+
+Birdplane is based on work by Plane Software, Inc. and contributors. Original
+copyright notices and license terms are preserved. See [LICENSE.txt](LICENSE.txt)
+and the license headers in individual files.

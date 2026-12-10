@@ -29,7 +29,7 @@
 
 <!-- END BIRDPLANE FORK -->
 
-Kitchen contract: v0
+Kitchen contract: v1
 
 merge-commit-branches: sync/upstream-\*
 

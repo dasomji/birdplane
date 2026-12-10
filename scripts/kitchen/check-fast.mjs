@@ -16,7 +16,7 @@ try {
   snapshot = stagedSnapshot(root);
   const { directory, paths, tracked } = snapshot;
   // Point read-only Git discovery at the index snapshot, retaining parent history.
-  await execute("python3", ["scripts/check_refs.py", ...referenceDocs], {
+  await execute("python3", ["scripts/check_refs.py", ...referenceDocs(directory)], {
     cwd: directory,
     env: {
       GIT_DIR: execFileSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: root, encoding: "utf8" }).trim(),

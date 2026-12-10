@@ -118,3 +118,22 @@ test("references read the staged index even when the working tree repairs them",
   assert.match(result.stdout + result.stderr, /missing file missing.md/);
   assert.equal(git("diff", "--cached", "--", "AGENTS.md").includes("missing.md"), true);
 });
+
+test("new owned docs are checked outside the existing guide folders", (t) => {
+  const { root, git, run } = fixture(t);
+  writeFileSync(join(root, "docs/new-guide.md"), "[broken](missing-guide-target.md)\n");
+  git("add", "docs/new-guide.md");
+  const result = run();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout + result.stderr, /missing file missing-guide-target.md/);
+});
+
+test("decision 3 preserves inherited docs outside the owned reference scope", (t) => {
+  const { root, git, run } = fixture(t);
+  mkdirSync(join(root, "docs/upstream"));
+  writeFileSync(join(root, "docs/linting.md"), "`pnpm inherited-only-script`\n");
+  writeFileSync(join(root, "docs/upstream/guide.md"), "[upstream](not-in-fork.md)\n");
+  git("add", "docs");
+  const result = run();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
