@@ -1,6 +1,6 @@
 # Birdplane filters
 
-Birdplane extends Plane's existing rich-filter framework (current source baseline: v1.4.3) with `is`, `is not`, and `is empty`. Existing saved filters keep working. Required properties (project, state, created/updated timestamps) do not offer `is empty`.
+Birdplane extends Plane's existing rich-filter framework with `is`, `is not`, and `is empty`. Existing saved filters keep working. Required properties (project, state, created/updated timestamps) do not offer `is empty`.
 
 - **is**: matches any selected value.
 - **is not**: matches none of the selected values, including tickets with no value.
@@ -37,12 +37,19 @@ requesting user's timezone and calendar boundaries. The Birdplane extensions
 unchanged on every work-item page, including when structured filters are also
 present. Follow cursors with identical arguments.
 
+## Source contracts
+
+The API behavior is enforced by `apps/api/plane/utils/filters/filterset.py#IssueFilterSet`;
+MCP selection/serialization by `apps/mcp/sikku/plane.py#Plane`; frontend filter
+regressions by `packages/shared-state/filters.test.mjs`. The detailed
+[PQL contract](../../apps/api/plane/utils/filters/README.md) owns grammar and limits.
+
 ## Verification
 
 - Backend: `docker compose -p birdplane-filter-tests -f deployments/birdplane/recurrence-test.yml up -d redis`, then `docker compose -p birdplane-filter-tests -f deployments/birdplane/recurrence-test.yml run --rm tests`.
 - MCP: `cd apps/mcp && uv run pytest -q`.
-- Frontend: `pnpm turbo run check:types --filter=web --filter=@plane/shared-state --filter=@plane/utils --filter=@plane/types`; build shared state, then `node --test packages/shared-state/filters.test.mjs`.
-- Web production build: `pnpm turbo run build --filter=web`.
+- Frontend: `pnpm exec turbo run check:types --filter=web --filter=@plane/shared-state --filter=@plane/utils --filter=@plane/types`; build shared state, then `node --test packages/shared-state/filters.test.mjs`.
+- Web production build: `pnpm exec turbo run build --filter=web`.
 
 The source deployment override now builds both backend and web from the pinned Birdplane commit. Preserve existing Compose service names, environment, and named volumes. No database migration is introduced by these filters.
 

@@ -169,12 +169,12 @@ belong here solely because they differ from upstream.
 scripts/kitchen/upstream-exemptions.test.mjs scripts/kitchen/fast.test.mjs`,
   then the unfiltered `pnpm check:full`. Confirm `api-ruff` and `root-docs-format`
   authenticate every retained blob/tag and reject stale, changed, duplicate or
-  additional violations. API Ruff remains check-only at L2; L1 defers via
+  additional violations. API Ruff remains check-only in the full gate; the fast gate defers via
   `apiAtL2`.
 
 ## Agent verification routing
 
 Use the [verification guide](../../docs/agents/verify.md) for current gate commands
-and the [doors](../../docs/agents/doors.md) for deployment/data review boundaries.
+and the [deployment recovery](../../docs/agents/deployment.md) for deployment/data review boundaries.
 The [fork-boundary ADR](../../docs/adr/0001-preserve-fork-boundaries-and-selected-releases.md)
 records the separate-file policy and inherited-document exception.

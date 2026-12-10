@@ -30,7 +30,9 @@ export function selectChecks(paths, { scriptsOnly = false, merging = false } = {
       continue;
     }
     if (
-      [".gitignore", ".husky/pre-commit", ".github/workflows/birdplane-checks.yml"].includes(path) ||
+      [".gitignore", "scripts/check_refs.py", ".husky/pre-commit", ".github/workflows/birdplane-checks.yml"].includes(
+        path
+      ) ||
       (path === "package.json" && scriptsOnly)
     )
       tests.add("kitchen");

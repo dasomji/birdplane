@@ -1,46 +1,39 @@
-# Git-connected production deployment
+# Git-connected deployment procedure
 
-The production Compose definition is [compose.yml](compose.yml). Coolify checks
-out the `birdplane` release branch and builds the web and backend from that
-checkout. Connect the application through the installed `dasomji-coolify` GitHub
-App and enable Auto Deploy after the initial migration is verified. Keep
-pull-request previews disabled: this definition references production storage.
+Discover the live application, branch, status and domains through the platforms
+before operating them; this guide is not an inventory of current production.
+Use `deployments/birdplane/compose.yml#services` as the deployment input. The
+storage rationale is in [ADR 0002](../../docs/adr/0002-isolate-production-storage-from-verification.md).
 
-## Coolify configuration
+## Configuration and platform limitations
 
-- Build pack: Docker Compose.
-- Base Directory: `/`.
-- Docker Compose Location: `/deployments/birdplane/compose.yml`.
-- Repository: `dasomji/birdplane`; branch: `birdplane`.
-- The `proxy` service's Traefik labels route `https://plane.audiopoesis.com` to port 80.
-- Preserve the separate MCP application's higher-priority `/mcp/` route.
-- Copy the existing runtime environment values privately into the application's
-  environment settings. Never commit credentials or database/upload backups.
-  Enable both build-time and runtime availability: Docker Compose interpolates
-  the entire definition during builds. Keep Inject Build Args to Dockerfile off;
-  these configuration values must not become image build arguments.
-- Enable Raw Compose Deployment. The installed Coolify version's normal parser
-  rewrites external volume mounts; raw mode preserves the exact Docker definition.
-  The file supplies routing, networks, and management labels explicitly.
-- Set `BIRDPLANE_APPLICATION_UUID` and `BIRDPLANE_APPLICATION_ID` to the new
-  application's verified UUID and numeric ID. These label its containers for
-  Coolify monitoring and lifecycle operations.
+Select the repository default branch through the authorized GitHub App. Keep
+PR previews disabled for a definition with external production storage. Read
+build contexts, Dockerfiles and image references from
+`deployments/birdplane/compose.yml#services`, and preserve resource names from
+`deployments/birdplane/compose.yml#volumes` and `deployments/birdplane/compose.yml#networks`.
+The backend consumers must use the same reviewed build.
 
-Every persistent volume has an explicit existing name and `external: true`.
-A missing volume fails deployment instead of creating an empty installation.
-Keep these names during application recreation. Preview deployments must never
-mount these volumes. The web and backend use shared local image tags that are
-rebuilt from the checked-out commit; workers and migrations use that same backend
-image. Record the deployed commit from Coolify's deployment history.
+Set `BIRDPLANE_APPLICATION_UUID` and `BIRDPLANE_APPLICATION_ID` from the actual
+application identity; these supply monitoring labels in
+`deployments/birdplane/compose.yml#services`. Keep credentials private. Import,
+compare and sync through Phase only under the task's specific authorization;
+this migration defers Phase setup. Keep Inject Build Args to Dockerfile off so
+runtime values do not become image build arguments.
 
-Object storage runs [Silo](https://silo.pigsty.io), PGSTY's maintained MinIO fork,
-pinned to `docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z` by digest, the
-release upstream Plane v1.4.3 uses. It reuses the existing `xl-single` uploads
-volume in place, as root, like the MinIO it replaces. Until 2026-10-29 the stack
-ran MinIO built from the exact `RELEASE.2025-09-07T16-13-09Z` source commit, because
-that release's official image and binaries are unavailable.
-[Dockerfile.minio](Dockerfile.minio) is kept only for rollback and the legacy
-definition below.
+Historical platform limitations (recheck the installed platform; the repository
+cannot enforce these observations): the normal Compose parser rewrote external
+mounts, so this definition needs Raw Compose Deployment. Compose interpolation
+needed build-time as well as runtime variable availability. Preserve the separate
+MCP route's higher priority when sharing a domain. A missing external volume must
+fail rather than create an empty installation.
+
+Object storage rollback requires care: the configured Silo image is pinned in
+`deployments/birdplane/compose.yml#minio`. The old MinIO source build remains in
+`deployments/birdplane/Dockerfile.minio#MINIO_RELEASE` for legacy rollback. A new
+storage binary may update metadata; preserve the pre-switch uploads archive and
+reconcile later writes as described in the
+[temporary-fix register](upstream-update-checklist.md#minio-release-image-unavailable).
 
 ## Migration
 
@@ -53,7 +46,7 @@ definition below.
    [backup transfer and verification](backups.md). Record workspace, project,
    and issue identities.
 3. Create the Git-connected application with Auto Deploy and previews disabled.
-   Copy the unchanged credentials and environment values. Inspect its parsed
+   Supply the unchanged credentials and environment values through the approved Phase workflow. Inspect its parsed
    volumes before starting any container.
 4. Build and create the replacement containers without starting them. Temporarily
    set Coolify's Custom Start Command to
@@ -71,6 +64,9 @@ definition below.
    deployment of that commit. Retain the stopped old resource for rollback.
 
 ## Rollback
+
+Historical recovery context follows; verify the retained resource and image
+snapshots before using it. It is not a claim that the old resource still exists.
 
 Stop the replacement application before restarting the old stack. Preserve all
 external volumes and use the privately saved original configuration. Do not run

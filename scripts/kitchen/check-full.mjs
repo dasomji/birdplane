@@ -1,3 +1,4 @@
+import { referenceDocs } from "./lib/reference-docs.mjs";
 import { execFileSync } from "node:child_process";
 import { cpSync } from "node:fs";
 import { join } from "node:path";
@@ -45,6 +46,7 @@ const phases = [
   "deployment-dockerfiles",
   "root-docs-format",
   "root-docs-links",
+  "doc-references",
   "cleanup",
 ];
 let builderCreated = false;
@@ -264,6 +266,7 @@ try {
   );
   await phase("root-docs-format", (run) => run("node", ["scripts/kitchen/check-upstream.mjs", "docs-format", ...docs]));
   await phase("root-docs-links", async () => checkLinks(root, docs));
+  await phase("doc-references", (run) => run("python3", ["scripts/check_refs.py", ...referenceDocs]));
 } finally {
   await phase("cleanup", async (run) => {
     const failures = [];

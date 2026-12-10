@@ -1,3 +1,4 @@
+import { referenceDocs } from "./lib/reference-docs.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,6 +15,14 @@ try {
   assertDisk();
   snapshot = stagedSnapshot(root);
   const { directory, paths, tracked } = snapshot;
+  // Point read-only Git discovery at the index snapshot, retaining parent history.
+  await execute("python3", ["scripts/check_refs.py", ...referenceDocs], {
+    cwd: directory,
+    env: {
+      GIT_DIR: execFileSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: root, encoding: "utf8" }).trim(),
+      GIT_WORK_TREE: directory,
+    },
+  });
   if (paths.length === 0) console.log("No staged files; nothing to check.");
   else {
     const baseline = JSON.parse(execFileSync("git", ["show", "HEAD:package.json"], { cwd: root, encoding: "utf8" }));
@@ -134,11 +143,11 @@ try {
     );
     if (infrastructure.some((path) => /Dockerfile/.test(path)))
       console.log(
-        "Deployment Dockerfile selects mandatory L2 deployment-dockerfiles BuildKit checks; no image resolution in L1."
+        "Deployment Dockerfile selects mandatory full deployment-dockerfiles BuildKit checks; no image resolution in the hook."
       );
     if (selection.apiAtL2)
       console.log(
-        "API Ruff check-only (with upstream exemptions), pytest/migrations/boot: mandatory L2 check:full coverage."
+        "API Ruff check-only (with upstream exemptions), pytest/migrations/boot: mandatory full check:full coverage."
       );
   }
   console.log(`check:fast PASS (${((Date.now() - started) / 1000).toFixed(2)}s)`);

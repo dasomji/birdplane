@@ -6,9 +6,9 @@
   "license": "AGPL-3.0",
   "repository": "https://github.com/dasomji/birdplane.git",
   "scripts": {
-    "check:fast": "node scripts/kitchen/check-fast.mjs",
-    "check:full": "node scripts/kitchen/check-full.mjs",
-    "verify:app": "node scripts/kitchen/verify-app.mjs",
+    "check:fast": "node scripts/kitchen/logged-check.mjs check:fast",
+    "check:full": "node scripts/kitchen/logged-check.mjs check:full",
+    "verify:app": "node scripts/kitchen/logged-check.mjs verify:app",
     "test:branding": "node --test tests/branding.test.mjs",
     "build": "turbo run build",
     "dev": "turbo run dev --concurrency=18",
@@ -22,7 +22,8 @@
     "check:format": "turbo run check:format",
     "check:types": "turbo run check:types",
     "prepare": "husky",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest",
+    "check:gate": "node scripts/kitchen/logged-check.mjs check:gate"
   },
   "devDependencies": {
     "husky": "catalog:",
