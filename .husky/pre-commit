@@ -1,2 +1,8 @@
+set -e
+# Husky replaces core.hooksPath; retain a pre-existing repository hook.
+legacy_hook="$(git rev-parse --git-common-dir)/hooks/pre-commit"
+if [ -x "$legacy_hook" ]; then
+  "$legacy_hook" "$@"
+fi
 pnpm lint-staged
 pnpm check:fast

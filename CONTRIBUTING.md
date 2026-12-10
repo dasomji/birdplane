@@ -5,7 +5,7 @@
 Submit fork-specific issues and pull requests to [dasomji/birdplane](https://github.com/dasomji/birdplane)
 with base `birdplane`. Clone `https://github.com/dasomji/birdplane.git` for fork work.
 Follow the fork's [development](docs/agents/development.md),
-[verification](docs/agents/verify.md), [merge doors](docs/agents/doors.md), and
+[verification](docs/agents/verify.md), [deployment recovery](docs/agents/deployment.md), and
 [GitHub targeting](docs/agents/fork-github.md) guides. The inherited instructions
 below describe upstream Plane; their repository URLs and workflow conventions
 are upstream references.

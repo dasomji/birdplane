@@ -38,6 +38,6 @@ services and recreate them. Do not restore an older database over live writes.
 See [rate-limit rollback](../../deployments/birdplane/README.md#api-key-rate-limit)
 and the broader [application rollback boundary](../../deployments/birdplane/git-compose.md#rollback).
 Release-branch pushes auto-deploy, so merging to `birdplane` is a production
-trigger; use the [door rules](../agents/doors.md) and evidence review for this migration.
+trigger; use the [deployment recovery](../agents/deployment.md) and evidence review for this migration.
 This ADR records the storage/verification boundary; it does not authorize a
 production operation or assert that a new preview harness has passed verification.

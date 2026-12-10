@@ -2,8 +2,9 @@
 
 For Git-connected Compose and automatic deployment from the `birdplane` release
 branch, use [the Git deployment guide](git-compose.md) and [compose.yml](compose.yml).
-The instructions below describe the original manually pinned Compose Service
-and its rollback configuration.
+The instructions below preserve the original manually pinned Compose Service
+recovery procedure, not a claim that the legacy resource still runs. Read the
+configuration from `deployments/birdplane/backend.override.yml#services`.
 
 For upstream Plane version updates, complete the
 [upstream update checklist](upstream-update-checklist.md) before rollout,
@@ -33,7 +34,8 @@ Replace COMMIT with a full reviewed commit SHA. A reusable Compose overlay is
 provided in [`backend.override.yml`](backend.override.yml). Render variables
 before saving the merged configuration in Coolify.
 
-For an already running service, use Coolify's `POST /api/v1/deploy` with its
+Historical platform limitation (recheck the installed version): for an already
+running service, use Coolify's `POST /api/v1/deploy` with its
 existing service UUID. This builds the image before recreating containers.
 The `/services/{uuid}/start` endpoint rejects services that are already running;
 the restart endpoint can stop containers before the build finishes.
@@ -43,10 +45,9 @@ The overlay includes this definition. For this legacy overlay, keep admin/space/
 `makeplane/plane-*:v1.4.3`. The filter additions introduce no database migration;
 recurring tasks have their own additive migration.
 
-The MCP is a separate Coolify application from this same repository, with base
-directory `/apps/mcp` and Dockerfile `/Dockerfile`. Retain its runtime environment
-and bearer token. A high-priority Traefik route for `/mcp/` can share the existing
-Plane domain. Preserve that route when changing application source settings.
+For MCP, use the image build in `apps/mcp/Dockerfile#CMD` and discover
+the actual deployment through the platform. Preserve its environment and bearer
+token and any shared-domain high-priority route when changing source settings.
 
 Verify the deployment finishes, public UI loads, MCP health is healthy, existing
 records are readable, and disposable issue creation/update/deletion works. Record
@@ -63,12 +64,15 @@ Production credentials, database dumps and uploads must never be committed.
 
 ## API key rate limit
 
-Birdplane production uses `API_KEY_RATE_LIMIT=300/minute` per API key. Set the
+Choose the intended per-key allowance from the deployment configuration, never
+infer its live value from this guide. The legacy overlay defaults to `300/minute`
+(`deployments/birdplane/backend.override.yml#API_KEY_RATE_LIMIT`). Set the
 same value on `api`, `worker`, `beat-worker`, and `migrator`; the backend overlay
 includes all four. Explicitly set `API_KEY_RATE_LIMIT=300/minute` when rendering
 the overlay if your environment file still contains the upstream `60/minute`
-default. This deployment setting is read by `ApiKeyRateThrottle` at process
-startup, so recreate the backend containers after saving it in Coolify.
+default. This setting is loaded at process startup
+(`apps/api/plane/settings/common.py#API_KEY_RATE_LIMIT`,
+`apps/api/plane/api/rate_limit.py#ApiKeyRateThrottle`), so recreate the backend containers after saving it in Coolify.
 
 For an existing stack, update only those four environment values in its saved
 Compose configuration. Preserve its pinned images, build contexts, secrets,
@@ -85,7 +89,8 @@ container, then run it from `/code` with `PYTHONPATH=/code`:
 PYTHONPATH=/code python /tmp/verify-api-rate-limit.py --expect 300/minute
 ```
 
-The check reads the real Django setting and loaded throttle class. It uses
+The check (`deployments/birdplane/verify-api-rate-limit.py#verify`) reads the
+real Django setting and loaded throttle class. It uses
 synthetic requests and an instance-local memory cache to check the allowance,
 remaining-request header, rejection and wait time, independent keys, and window
 expiry. It sends no HTTP requests and never touches production Redis histories.
@@ -93,7 +98,7 @@ Follow it with a few authenticated API/MCP reads and writes, public health check
 and observation of normal Clockwork polling and HTTP 429 logs during agent activity.
 Keep Clockwork's metadata caching, server-side filters, and Retry-After handling.
 
-To roll back, restore `API_KEY_RATE_LIMIT=60/minute` on all four services and
+To roll back, restore the saved rate (historically `60/minute`) on all four services and
 redeploy the same UUID. `API_KEY_RATE_LIMIT=60/minute` also overrides the overlay
 default. A rate-only rollback requires no image, credential, volume, or database
 restore. Do not restore an older database over live writes for a rate-only rollback.

@@ -125,3 +125,4 @@ packages/i18n/src/types/keys.generated.ts
 .kitchen/
 !/CLAUDE.md
 !/packages/tailwind-config/CLAUDE.md
+!/scripts/check_refs.py

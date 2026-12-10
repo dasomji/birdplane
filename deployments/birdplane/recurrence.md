@@ -2,8 +2,7 @@
 
 Birdplane adds recurrence in `apps/api/plane/recurrence`, with its own tables and
 migration. Only Django app registration, URL inclusion, and Celery configuration
-extend upstream files. The fork's selected source baseline is v1.4.3; see
-[upstream alignment](../../BIRDPLANE.md#upstream-alignment).
+extend upstream files. See [upstream alignment](../../BIRDPLANE.md#upstream-alignment) for the update policy.
 
 ## Use
 
@@ -31,6 +30,13 @@ Pass that to `save_recurring_task`. Read with `list_recurring_tasks`; update wit
 `save_recurring_task` plus schedule `id`; remove with `delete_recurring_task`.
 Creation requires a future first run. Changing timing requires a future first
 run too. Omitted fields remain unchanged; `ends_at: null` clears the end.
+
+## Source contracts
+
+Read the schedule/occurrence shapes from `apps/api/plane/recurrence/models.py#Schedule`
+and `apps/api/plane/recurrence/models.py#Occurrence`, and generation, access
+rechecks and coalescing from `apps/api/plane/recurrence/tasks.py#generate`.
+Those contracts and `apps/api/plane/recurrence/tests.py` enforce the semantics below.
 
 ## Semantics
 

@@ -4,20 +4,13 @@ BIRD-29 fixes accidental horizontal list scrolling and responsive navigation,
 headers, settings controls and side panels. It also fixes archive lists that
 remain in their loading state after a direct visit.
 
-The BIRD-34 migration PR's evidence summary contains the historical audit's
-sanitized downloads and textual results; its links expire on 2026-12-05. The
-originals stay in git history: `git show d83d613d1:reports/responsive-audit/<file>`
-(for example `report.html` or `before.json`). Generated evidence is no longer
-tracked in git; keep textual outcomes in each PR.
-
-All four producers default to `.kitchen/evidence/responsive-audit/` relative to
-the repository root, regardless of the current working directory. The HTML
-report embeds the original PNGs, works offline, filters comparisons by
-device/finding/page and opens images at a larger size. The sibling manifests
-preserve measurements and capture checks. Screenshots use 390 × 844 and
-768 × 1024 CSS pixels. Interaction checks cover 320, 360, 390, 414, 768, 820,
-1024, 1280 and 1440px, with additional iPhone 13 and iPad Mini touch/user-agent
-emulation.
+Historical audit outputs remain in Git history, not in the working tree; keep
+new run results in the PR and ignored evidence. The producers resolve their
+output paths from the repository root (`deployments/birdplane/responsive-audit.mjs#out`,
+`deployments/birdplane/verify-responsive.mjs#out`,
+`deployments/birdplane/verify-scroll-surfaces.mjs#out`,
+`deployments/birdplane/build-responsive-report.py#root`). Read actual viewports,
+cases and report behavior from those producers rather than a historical count.
 
 ## Reproduce
 
@@ -26,8 +19,7 @@ collaboration service. Follow the repository's [verification guide](../../docs/a
 for the current verification contracts. Never run the fixture/audit against
 production: layout selection can update the audit user's display preferences.
 Use identical seeded data for a frozen original build and the changed build.
-The historical run used original commit `5797ba4c5` and branch
-`fix/mobile-tablet-layout-audit`; choose and record both SHAs for a new run.
+Choose and record both tested SHAs in the new run’s PR.
 
 Install Playwright in your development tooling, or point `PLAYWRIGHT_MODULE` to
 its ESM entry. The `AUDIT_FIXTURE` file must contain:
@@ -54,6 +46,7 @@ its ESM entry. The `AUDIT_FIXTURE` file must contain:
 }
 ```
 
+Fixture defaults are enforced by `deployments/birdplane/responsive-audit.mjs#w`.
 The default workspace slug is `audit` and the detail identifier is `FLIGHTCTL-1`.
 Seed long titles, labels, dates, assignees, cycles and modules. Set the invitation
 token to `disposable-local-invitation`; do not accept it during the audit. Provide
@@ -99,7 +92,8 @@ For a retake, set `AUDIT_CASES` to comma-separated case names. It replaces those
 entries while preserving the other captures. Run captures for a given phase
 sequentially, and keep the served build unchanged during each run.
 
-The runner waits for fonts, network requests and finite animations, rejects page
+The capture readiness contract (`deployments/birdplane/responsive-audit.mjs#settled`)
+waits for fonts, network requests and finite animations, rejects page
 and API errors, and requires collaborative editor content to be synced. Visually
 review every pair after capture: these checks alone cannot distinguish all
 loading placeholders from completed content. The original archive loaders are
@@ -121,8 +115,8 @@ parameters; retain the originals outside git until sanitized uploads succeed.
 Record UTC capture dates, both tested SHAs, routes/viewports, pass/fail counts,
 notable findings and coverage limits in the PR because the links expire.
 
-The evidence CLI accepts PNG and plain text, but currently rejects HTML, JSON and
-archives. Copy reviewed HTML/JSON to a scratch directory outside the repository
+Historical evidence-service limitation (recheck the CLI before upload): it accepted
+PNG/plain text and rejected HTML, JSON and archives. Copy reviewed HTML/JSON to a scratch directory outside the repository
 with `.txt` appended, keeping their original formats; document any sanitization.
 Readers download these files and remove the final `.txt` extension to open the
 report offline or parse the manifests. Publish PNGs individually in a batch:

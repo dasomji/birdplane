@@ -25,7 +25,9 @@ python3 deployments/birdplane/backup-postgres.py \
   --label 'Manual deployment backup TICKET'
 ```
 
-The helper captures a custom-format dump, gets its exact byte count and SHA-256,
+The helper (`deployments/birdplane/backup-postgres.py#main`,
+`deployments/birdplane/backup-postgres.py#transfer`,
+`deployments/birdplane/backup-postgres.py#decode_chunk`) captures a custom-format dump, gets its exact byte count and SHA-256,
 and transfers 512 KiB chunks. It rejects malformed/truncated base64, incorrect
 chunk sizes, and checksum mismatches before publishing `database.dump`. Output
 files are private; existing backups are never overwritten. It creates disabled
@@ -34,8 +36,8 @@ successful tasks only after checking their final status. Failed or unfinished
 tasks and the remote dump remain available for investigation. Do not blindly
 repeat a timed-out request; inspect receipts and Coolify history first.
 
-Never transfer a whole backup as base64 in execution output. The installed
-Coolify execution output limit is 5 MB; even a task marked `success` can return
+Never transfer a whole backup as base64 in execution output. Historical platform limitation (recheck the installed version): the observed
+Coolify execution output limit was 5 MB; even a task marked `success` can return
 a truncated payload. A log is not a reliable file-transfer boundary.
 
 ## Verify the downloaded file
@@ -65,8 +67,8 @@ failures would also hide real maintenance failures.
 Use direct shell/container access for exploratory probes when available.
 If that access is unavailable, submit only prevalidated, noninteractive manual
 commands and name them clearly as diagnostics or manual deployment checks.
-Do not call a task "verified backup" before verification has passed. Disabled
-tasks are still executable manually; disabling their schedule does not suppress
+Do not call a task "verified backup" before verification has passed. Platform limitation: disabled
+tasks may still be executable manually; disabling their schedule does not suppress
 failure notifications or stop an existing run. Preserve failed execution
 evidence, explain the outcome, and wait for an execution to finish before cleanup.
 Never hide failures using `|| true`, lower exit codes, or temporary global alert
