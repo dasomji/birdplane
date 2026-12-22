@@ -193,6 +193,7 @@ catalog:
   "zod": "^3.25.76"
 
 overrides:
+  parse5: 8.1.1
   express: "catalog:"
   mdast-util-to-hast: 13.2.1
   valibot: 1.4.2
