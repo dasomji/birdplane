@@ -91,7 +91,7 @@ catalog:
   "@vitest/coverage-v8": "^4.1.11"
   "ast-types": "0.14.2"
   "autoprefixer": "^10.4.19"
-  "axios": "1.18.1"
+  "axios": "1.22.0"
   "buffer": "^6.0.3"
   "chroma-js": "^3.2.0"
   "class-variance-authority": "0.7.1"
@@ -193,6 +193,7 @@ catalog:
   "zod": "^3.25.76"
 
 overrides:
+  parse5: 8.1.1
   express: "catalog:"
   mdast-util-to-hast: 13.2.1
   valibot: 1.4.2
